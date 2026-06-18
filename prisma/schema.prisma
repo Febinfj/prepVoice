@@ -1,0 +1,37 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id         String      @id @default(uuid())
+  email      String?     @unique
+  name       String?
+  isGuest    Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  interviews Interview[]
+}
+
+model Interview {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role            String   // e.g., "Frontend Developer"
+  level           String   // e.g., "Senior"
+  techStack       String   // e.g., "React, TypeScript, Next.js"
+  questionCount   Int      @default(5)
+  persona         String   @default("Technical") // e.g., "Strict", "Friendly", "HR"
+  questions       String   // JSON array of strings
+  status          String   @default("pending") // pending, completed, evaluated
+  transcript      String?  // JSON array of chat logs: [{role: 'interviewer'|'candidate', text: string, timestamp: string}]
+  score           Int?     // 0-100 overall score
+  feedback        String?  // JSON object of feedback: {strengths: [], weaknesses: [], suggestions: [], rubrics: {}}
+  createdAt       DateTime @default(now())
+}
